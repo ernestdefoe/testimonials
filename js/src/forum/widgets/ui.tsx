@@ -106,6 +106,12 @@ function CardView(attrs: {
       <div className="TestimonialCard-top">
         {attrs.showRating !== false ? <Stars value={row.rating()} /> : null}
         <SubjectChip row={row} />
+        {row.subject().type === 'course' ? (
+          // Only graduates (they hold the course's certificate) can write about a course.
+          <span className="TestimonialBadge TestimonialBadge--graduate">
+            <Icon name="fas fa-graduation-cap" /> {t('badge.verified_graduate')}
+          </span>
+        ) : null}
       </div>
       {attrs.large ? <QuoteMark /> : null}
       {row.headline() ? <h3 className="TestimonialCard-headline">{row.headline()}</h3> : null}

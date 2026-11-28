@@ -74,7 +74,7 @@ class Writer
                 $row->approved_at = Carbon::now();
             }
 
-            $aspects = $this->aspects($in);
+            $aspects = $this->aspects($in, $type);
             $this->db->transaction(function () use ($row, $aspects) {
                 $row->save();
                 $this->saveAspects($row, $aspects);
@@ -127,7 +127,7 @@ class Writer
         if ($changed && $row->status !== 'pending' && ! $this->access->autoApproves($actor)) {
             $row->status = 'pending';
         }
-        $aspects = array_key_exists('aspects', $in) ? $this->aspects($in) : null;
+        $aspects = array_key_exists('aspects', $in) ? $this->aspects($in, (string) $row->subject_type) : null;
         $this->db->transaction(function () use ($row, $aspects) {
             $row->save();
             if ($aspects !== null) {
@@ -219,6 +219,8 @@ class Writer
             'tag' => $id && $this->extensions->tags() && \Flarum\Tags\Tag::whereVisibleTo($actor)->where('tags.id', $id)->exists(),
             'depot' => $id && $this->extensions->depot()
                 && \ErnestDefoe\Testimonials\Depot\Files::canRate($actor, $id),
+            // Graduates only (they hold the course's certificate): verified by construction.
+            'course' => $id && $this->extensions->syllabus() && \ErnestDefoe\Testimonials\Syllabus\Courses::canRate($actor, $id),
             'post' => $id && Post::whereVisibleTo($actor)->where('posts.id', $id)->where('posts.type', 'comment')->where('posts.user_id', $actor->id)->exists(),
             default => false,
         };
@@ -233,12 +235,12 @@ class Writer
      * @param array<string, mixed> $in
      * @return array<int, int> aspect id => rating
      */
-    private function aspects(array $in): array
+    private function aspects(array $in, string $subjectType): array
     {
         if (! $this->settings->ratings()) {
             return [];
         }
-        $on = array_flip($this->settings->aspectIds());
+        $on = array_flip($this->settings->aspectIds($subjectType));
         $out = [];
         foreach ((array) ($in['aspects'] ?? []) as $item) {
             $id = (int) ($item['id'] ?? 0);
@@ -258,7 +260,7 @@ class Writer
             return false;
         }
         $now = Rating::of([$row->id])->pluck('rating', 'aspect_id')->map(fn ($r) => (int) $r)->all();
-        $next = $this->aspects($in);
+        $next = $this->aspects($in, (string) $row->subject_type);
         ksort($now);
         ksort($next);
 

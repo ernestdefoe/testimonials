@@ -11,6 +11,7 @@ import { registerHosts, registerPageBuilder } from './widgets/hosts';
 import { openShare } from './share';
 import { t, tx } from './util';
 import { NOTIFICATIONS } from './extend';
+import { registerSyllabus } from './syllabus';
 
 export { default as Testimonial } from './Testimonial';
 export { default as TestimonialsWidget } from './widgets/Widget';
@@ -35,6 +36,7 @@ function nudgeDismissed(): boolean {
 
 app.initializers.add('ernestdefoe-testimonials', () => {
   // Queued for Page Builder now: it picks them up whenever it looks, whichever of us starts first.
+  registerSyllabus();
   try {
     registerPageBuilder();
   } catch (e) {
@@ -44,6 +46,13 @@ app.initializers.add('ernestdefoe-testimonials', () => {
   // String form: these live in lazy chunks, and extending an imported copy patches one core never renders.
   extend('flarum/forum/components/NotificationGrid', 'notificationTypes', function (items: ItemList<any>) {
     Object.entries(NOTIFICATIONS).forEach(([name, icon]) => items.add(name, { name, icon, label: t(`notification.${name}_preference`) }));
+    if (app.forum.attribute('testimonialsSyllabus')) {
+      items.add('testimonialCourseInvite', {
+        name: 'testimonialCourseInvite',
+        icon: 'fas fa-graduation-cap',
+        label: t('notification.testimonialCourseInvite_preference'),
+      });
+    }
   });
 
   extend('flarum/forum/components/IndexSidebar', 'navItems', function (items: ItemList<Mithril.Children>) {

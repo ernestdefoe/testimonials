@@ -8,7 +8,7 @@ import type Testimonial from '../Testimonial';
 import type { SharePrefill } from '../share';
 import { alertError, api, changed, t, tx } from '../util';
 
-type SubjectType = 'community' | 'tag' | 'depot' | 'post';
+type SubjectType = 'community' | 'tag' | 'depot' | 'post' | 'course';
 type Byline = 'full' | 'first' | 'anonymous';
 
 export interface ShareModalAttrs extends IFormModalAttrs, SharePrefill {}
@@ -32,6 +32,9 @@ export default class ShareModal extends FormModal<ShareModalAttrs> {
   byline: Byline = 'full';
   consent = false;
   consentExternal = false;
+
+  // The courses this member graduated from (Syllabus), loaded when the form opens.
+  courses: Array<{ id: number; title: string }> = [];
 
   // The download picker.
   term = '';
@@ -61,6 +64,16 @@ export default class ShareModal extends FormModal<ShareModalAttrs> {
       this.subjectLabel = a.subjectLabel || '';
       this.body = a.body || '';
     }
+    if (app.forum.attribute('testimonialsSyllabus')) this.loadCourses();
+  }
+
+  loadCourses(): void {
+    app
+      .request<any>({ method: 'GET', url: api('testimonials/courses'), errorHandler: () => {} } as any)
+      .then((body) => (this.courses = (body?.meta?.courses || []).map((c: any) => ({ id: Number(c.id), title: String(c.title) }))))
+      // The form works without the course choice; the request already showed its error.
+      .catch(() => {})
+      .finally(() => m.redraw());
   }
 
   className() {
@@ -165,6 +178,7 @@ export default class ShareModal extends FormModal<ShareModalAttrs> {
     const choices: Array<[SubjectType, string]> = [['community', tx('share.about_community')]];
     if (tags.length) choices.push(['tag', tx('share.about_tag')]);
     if (app.forum.attribute('testimonialsDepot')) choices.push(['depot', tx('share.about_depot')]);
+    if (this.courses.length || this.subjectType === 'course') choices.push(['course', tx('share.about_course')]);
     if (this.subjectType === 'post') choices.push(['post', tx('share.about_post')]);
 
     return (
@@ -186,6 +200,7 @@ export default class ShareModal extends FormModal<ShareModalAttrs> {
         ) : null}
         {this.subjectType === 'tag' ? this.tagPicker(tags) : null}
         {this.subjectType === 'depot' ? this.depotPicker() : null}
+        {this.subjectType === 'course' ? this.coursePicker() : null}
         {this.subjectType === 'post' ? (
           <p className="ShareTestimonial-linked">
             <Icon name="fas fa-link" /> {t('share.linked_post', { title: this.subjectLabel })}
@@ -200,6 +215,35 @@ export default class ShareModal extends FormModal<ShareModalAttrs> {
     this.subjectType = type;
     this.subjectId = null;
     this.subjectLabel = '';
+    // Courses rate their own aspects.
+    this.aspects = {};
+  }
+
+  /** Only the courses they hold a certificate for (the server checks again). */
+  coursePicker(): Mithril.Children {
+    // The one being edited stays in the list (the server leaves out courses already written about).
+    const list =
+      this.subjectId && !this.courses.some((c) => c.id === this.subjectId)
+        ? [{ id: this.subjectId, title: this.subjectLabel }, ...this.courses]
+        : this.courses;
+    return (
+      <select
+        className="FormControl"
+        aria-label={tx('share.about_course')}
+        value={this.subjectId ? String(this.subjectId) : ''}
+        onchange={(e: Event) => {
+          const id = Number((e.target as HTMLSelectElement).value) || null;
+          this.subjectId = id;
+          this.subjectLabel = list.find((c) => c.id === id)?.title || '';
+        }}
+      >
+        <option value="">{tx('share.pick_course')}</option>
+        {list.map((c) => (
+          // Keyed as strings: integer-like keys get re-sorted by JS.
+          <option value={String(c.id)}>{c.title}</option>
+        ))}
+      </select>
+    );
   }
 
   tagPicker(tags: any[]): Mithril.Children {
@@ -280,7 +324,9 @@ export default class ShareModal extends FormModal<ShareModalAttrs> {
   }
 
   ratingFields(): Mithril.Children {
-    const aspects = app.forum.attribute<Array<{ id: number; name: string }>>('testimonialsAspects') || [];
+    const aspects =
+      app.forum.attribute<Array<{ id: number; name: string }>>(this.subjectType === 'course' ? 'testimonialsCourseAspects' : 'testimonialsAspects') ||
+      [];
     return (
       <div className="Form-group ShareTestimonial-ratings">
         <div className="ShareTestimonial-rateRow ShareTestimonial-rateRow--overall">

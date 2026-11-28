@@ -46,6 +46,10 @@ class Visibility
                             $subject->orWhere(fn (Builder $s) => $s->where('testimonials.subject_type', 'tag')
                                 ->whereIn('testimonials.subject_id', \Flarum\Tags\Tag::whereVisibleTo($actor)->select('tags.id')));
                         }
+                        if ($this->extensions->syllabus()) {
+                            $subject->orWhere(fn (Builder $s) => $s->where('testimonials.subject_type', 'course')
+                                ->whereIn('testimonials.subject_id', \ErnestDefoe\Testimonials\Syllabus\Courses::visibleIds($actor)));
+                        }
                         if ($this->extensions->depot()) {
                             $subject->orWhere(fn (Builder $s) => $s->where('testimonials.subject_type', 'depot')
                                 ->whereIn('testimonials.subject_id', \ErnestDefoe\Testimonials\Depot\Files::visibleIds($actor)));

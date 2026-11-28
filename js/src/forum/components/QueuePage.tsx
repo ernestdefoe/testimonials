@@ -312,7 +312,10 @@ export default class QueuePage extends Page {
   aspects(row: Testimonial): Mithril.Children {
     const rated = row.aspects() || [];
     if (!rated.length) return null;
-    const names = app.forum.attribute<Array<{ id: number; name: string }>>('testimonialsAspects') || [];
+    const names =
+      app.forum.attribute<Array<{ id: number; name: string }>>(
+        row.subject().type === 'course' ? 'testimonialsCourseAspects' : 'testimonialsAspects'
+      ) || [];
     return (
       <ul className="QueueRow-aspects">
         {rated.map((a) => {

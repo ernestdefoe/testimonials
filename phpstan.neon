@@ -16,3 +16,4 @@ parameters:
     excludePaths:
         - src/Widget
         - src/Depot
+        - src/Syllabus

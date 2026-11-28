@@ -83,6 +83,8 @@ $extenders = [
         ->default('ernestdefoe-testimonials.widget_min_rating', 4)
         ->default('ernestdefoe-testimonials.stock_sidebar', false)
         ->default('ernestdefoe-testimonials.stock_top', false)
+        ->default('ernestdefoe-testimonials.course_aspects', '[{"id":101,"name":"Content and materials"},{"id":102,"name":"Instructor"},{"id":103,"name":"Exercises and projects"},{"id":104,"name":"Learning experience"},{"id":105,"name":"Support"}]')
+        ->default('ernestdefoe-testimonials.course_invite_hours', 24)
         ->default('ernestdefoe-testimonials.aspects', '[{"id":1,"name":"Customer service"},{"id":2,"name":"Quality"},{"id":3,"name":"Value"},{"id":4,"name":"Speed of support"}]')
         ->serializeToForum('testimonialsRatings', 'ernestdefoe-testimonials.ratings', 'boolval')
         ->serializeToForum('testimonialsAnonymous', 'ernestdefoe-testimonials.anonymous', 'boolval')
@@ -134,6 +136,23 @@ $extenders = [
                 ->command(Console\SyncDepotCommand::class)
                 ->schedule(Console\SyncDepotCommand::class, function (ScheduledEvent $event) {
                     $event->daily()->withoutOverlapping();
+                }),
+        ]),
+
+    // Syllabus courses as a subject (graduates only), and the quiet invitation hours after a
+    // certificate (Syllabus\Invites: Fanfare's celebration comes first, untouched).
+    (new Extend\Conditional())
+        ->whenExtensionEnabled('ernestdefoe-syllabus', fn () => [
+            new \ErnestDefoe\Testimonials\Extend\Integration('syllabus'),
+            (new Extend\Event())
+                ->listen('Ernestdefoe\\Syllabus\\Event\\CertificateIssued', [\ErnestDefoe\Testimonials\Syllabus\Invites::class, 'issued'])
+                ->listen('eloquent.deleted: Ernestdefoe\\Syllabus\\Course', [Cleanup::class, 'course']),
+            (new Extend\Notification())
+                ->type(\ErnestDefoe\Testimonials\Syllabus\CourseInviteBlueprint::class, ['alert']),
+            (new Extend\Console())
+                ->command(Console\SendCourseInvitesCommand::class)
+                ->schedule(Console\SendCourseInvitesCommand::class, function (ScheduledEvent $event) {
+                    $event->hourly()->withoutOverlapping();
                 }),
         ]),
 

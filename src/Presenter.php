@@ -107,7 +107,7 @@ class Presenter
             $this->prime([$row]);
         }
         // Only aspects the admin still has on (a removed one stops showing; its ratings stay).
-        $on = array_flip($this->settings->aspectIds());
+        $on = array_flip($this->settings->aspectIds((string) $row->subject_type));
 
         return array_values(array_filter((array) $row->getRelation(self::RATINGS), fn ($r) => isset($on[$r['id']])));
     }

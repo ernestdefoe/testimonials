@@ -39,6 +39,7 @@ use Tobyz\JsonApiServer\Pagination\Pagination;
  *        unfeature | decline | spam | up | down (moderators), remove | restore (the author or a moderator).
  *        Answers with the testimonial, so the store updates like any other save.
  * GET    /api/testimonials/depot-files?filter[q]=…  the form's download picker (Subjects::depotMatches), in `meta.files`.
+ * GET    /api/testimonials/courses  the form's course picker (Subjects::courseChoices), in `meta.courses`.
  * GET    /api/testimonials/summary?filter[subject]=…&filter[subjectId]=N (or [slug]=…)&filter[subjects]=1  Summary::for, in `meta`:
  *        count, average, 5→1 spread and each aspect's average over the live ones the viewer may see.
  *
@@ -98,6 +99,11 @@ class TestimonialResource extends AbstractDatabaseResource
                     $context->getActor(),
                     (string) Arr::get((array) Arr::get($context->request->getQueryParams(), 'filter', []), 'q', ''),
                 )]]),
+            // The form's course picker: the courses this member graduated from (Syllabus).
+            Endpoint\Endpoint::make('courses')
+                ->route('GET', '/courses')
+                ->authenticated()
+                ->action(fn (Context $context) => ['meta' => ['courses' => $this->subjects->courseChoices($context->getActor())]]),
             Endpoint\Endpoint::make('moderate')
                 ->route('POST', '/{id}/moderate')
                 ->authenticated()

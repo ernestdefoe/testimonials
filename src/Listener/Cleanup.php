@@ -9,6 +9,7 @@ use ErnestDefoe\Testimonials\Testimonial;
 use Flarum\Post\Post;
 use Flarum\User\Event\Deleting as UserDeleting;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Database\ConnectionInterface;
 
 /**
  * What happens to testimonials when what they point at goes away. The author's foreign key would
@@ -19,6 +20,7 @@ class Cleanup
     public function __construct(
         private readonly Moderation $moderation,
         private readonly Dispatcher $events,
+        private readonly ConnectionInterface $db,
     ) {
     }
 
@@ -59,6 +61,13 @@ class Cleanup
     public function depotFile(object $file): void
     {
         $this->subject('depot', (int) $file->id);
+    }
+
+    /** A deleted Syllabus course (`eloquent.deleted`): its testimonials and pending invitations go. */
+    public function course(object $course): void
+    {
+        $this->subject('course', (int) $course->id);
+        $this->db->table('testimonial_course_invites')->where('course_id', (int) $course->id)->delete();
     }
 
     /** Post and discussion deletions: the payload doesn't matter, the orphans are found afresh. */

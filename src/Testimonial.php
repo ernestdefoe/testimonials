@@ -40,7 +40,7 @@ class Testimonial extends AbstractModel
 {
     use ScopeVisibilityTrait;
 
-    public const SUBJECTS = ['community', 'tag', 'depot', 'post'];
+    public const SUBJECTS = ['community', 'tag', 'depot', 'post', 'course'];
     public const BYLINES = ['full', 'first', 'anonymous'];
     public const STATUSES = ['pending', 'approved', 'declined', 'spam', 'removed'];
 

@@ -26,6 +26,11 @@ class Extensions
         return isset($this->on['depot']);
     }
 
+    public function syllabus(): bool
+    {
+        return isset($this->on['syllabus']);
+    }
+
     public function trustLevels(): bool
     {
         return isset($this->on['trustLevels']);

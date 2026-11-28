@@ -5,8 +5,10 @@ import app from 'flarum/forum/app';
  * src/Widget). Missing or odd values fall back to the defaults.
  */
 export interface WidgetSettings {
-  source: 'featured' | 'all' | 'community' | 'tag' | 'depot';
+  source: 'featured' | 'all' | 'community' | 'tag' | 'depot' | 'course';
   slug: string;
+  /** A course's id (Syllabus): its page hands it over, there's no slug to type. */
+  subjectId: number;
   count: number;
   interval: number;
   showRating: boolean;
@@ -18,7 +20,7 @@ export interface WidgetSettings {
   title: string;
 }
 
-const SOURCES = ['featured', 'all', 'community', 'tag', 'depot'];
+const SOURCES = ['featured', 'all', 'community', 'tag', 'depot', 'course'];
 
 export function normalize(raw: Record<string, any> = {}, kind: string): WidgetSettings {
   const num = (v: any, d: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, parseInt(String(v), 10) || d));
@@ -26,6 +28,7 @@ export function normalize(raw: Record<string, any> = {}, kind: string): WidgetSe
   return {
     source: SOURCES.includes(raw.source) ? raw.source : kind === 'rating' ? 'all' : 'featured',
     slug: String(raw.slug ?? '').trim(),
+    subjectId: Math.max(0, parseInt(String(raw.subjectId), 10) || 0),
     count: num(raw.count, 6, 1, 12),
     interval: raw.interval === 0 || raw.interval === '0' ? 0 : num(raw.interval, 8, 3, 30),
     showRating: bool(raw.showRating, true),
@@ -47,6 +50,12 @@ export function filtersFor(s: WidgetSettings, featuredOnly = false): Record<stri
     filters.subject = s.source;
     if (s.source !== 'community' && s.slug) filters.slug = s.slug;
   }
+  if (s.source === 'course') {
+    filters.subject = 'course';
+    filters.subjectId = s.subjectId;
+    // A course's own reviews show every graduate's rating, not only the widget minimum.
+    return filters;
+  }
   // Only while ratings are on: unrated testimonials would otherwise never show anywhere.
   const min = app.forum.attribute<number>('testimonialsWidgetMin') ?? 4;
   if (min > 0 && app.forum.attribute('testimonialsRatings') !== false) filters.minRating = min;
@@ -55,6 +64,7 @@ export function filtersFor(s: WidgetSettings, featuredOnly = false): Record<stri
 
 /** The summary's parameters for a Rating summary widget. */
 export function summaryParams(s: WidgetSettings): Record<string, string> {
+  if (s.source === 'course') return { subject: 'course', subjectId: String(s.subjectId) };
   if (s.source === 'community' || s.source === 'tag' || s.source === 'depot') {
     return s.source !== 'community' && s.slug ? { subject: s.source, slug: s.slug } : { subject: s.source };
   }

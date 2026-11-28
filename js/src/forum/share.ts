@@ -4,7 +4,7 @@ import app from 'flarum/forum/app';
 export const ui = () => import('./components');
 
 export interface SharePrefill {
-  subjectType?: 'community' | 'tag' | 'depot' | 'post';
+  subjectType?: 'community' | 'tag' | 'depot' | 'post' | 'course';
   subjectId?: number;
   subjectLabel?: string;
   body?: string;

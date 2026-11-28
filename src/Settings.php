@@ -63,9 +63,10 @@ class Settings
      *
      * @return list<array{id: int, name: string}>
      */
-    public function aspects(): array
+    public function aspects(?string $subjectType = null): array
     {
-        $raw = $this->settings->get(self::PREFIX.'aspects');
+        // Courses have their own list (course_aspects; its ids start at 101, so the two never meet).
+        $raw = $this->settings->get(self::PREFIX.($subjectType === 'course' ? 'course_aspects' : 'aspects'));
         $list = json_decode((string) $raw, true);
         $out = [];
         foreach (is_array($list) ? $list : [] as $row) {
@@ -80,8 +81,8 @@ class Settings
     }
 
     /** @return list<int> */
-    public function aspectIds(): array
+    public function aspectIds(?string $subjectType = null): array
     {
-        return array_column($this->aspects(), 'id');
+        return array_column($this->aspects($subjectType), 'id');
     }
 }

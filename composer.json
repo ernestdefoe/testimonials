@@ -67,6 +67,7 @@
                 "ernestdefoe/depot",
                 "ernestdefoe/renown",
                 "ernestdefoe/trust-levels",
+                "ernestdefoe/syllabus",
                 "ernestdefoe/bespoke",
                 "ernestdefoe/page-builder",
                 "fof/forum-widgets-core"
@@ -97,5 +98,8 @@
         "sort-packages": true
     },
     "minimum-stability": "beta",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "conflict": {
+        "ernestdefoe/syllabus": "<1.6.0"
+    }
 }

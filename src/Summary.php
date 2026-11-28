@@ -77,7 +77,7 @@ class Summary
             'rated' => $rated,
             'average' => $rated ? round($sum / $rated, 1) : null,
             'spread' => $spread,
-            'aspects' => $rated && $this->settings->ratings() ? $this->aspects($scope) : [],
+            'aspects' => $rated && $this->settings->ratings() ? $this->aspects($scope, $type) : [],
         ];
     }
 
@@ -117,15 +117,17 @@ class Summary
      * @param callable(Builder<Testimonial>): void $scope
      * @return list<array{id: int, name: string, average: float, count: int}>
      */
-    private function aspects(callable $scope): array
+    private function aspects(callable $scope, ?string $type): array
     {
-        $names = array_column($this->settings->aspects(), 'name', 'id');
+        $names = array_column($this->settings->aspects($type), 'name', 'id');
         if (! $names) {
             return [];
         }
         $byAspect = Testimonial::query()->tap($scope)
             ->join('testimonial_ratings', 'testimonial_ratings.testimonial_id', '=', 'testimonials.id')
             ->whereIn('testimonial_ratings.aspect_id', array_keys($names))
+            // Course ratings use the course list: never averaged into the other one.
+            ->when($type !== 'course', fn ($q) => $q->where('testimonials.subject_type', '!=', 'course'))
             ->selectRaw($this->col('testimonial_ratings.aspect_id').' as aspect, AVG('.$this->col('testimonial_ratings.rating').') as average, COUNT(*) as n')
             ->groupBy('testimonial_ratings.aspect_id')
             ->toBase()->get()->keyBy('aspect');

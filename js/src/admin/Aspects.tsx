@@ -3,7 +3,6 @@ import Component from 'flarum/common/Component';
 import Button from 'flarum/common/components/Button';
 import type Mithril from 'mithril';
 
-const KEY = 'ernestdefoe-testimonials.aspects';
 const t = (key: string, params: Record<string, any> = {}) => app.translator.trans(`ernestdefoe-testimonials.admin.aspects.${key}`, params);
 
 interface Aspect {
@@ -16,9 +15,10 @@ interface Aspect {
  * change, so a rename keeps every rating given; a removed aspect stops showing and its ratings stay.
  * Saved with the page's other settings (it writes the JSON into the page's setting stream).
  */
-export default class Aspects extends Component<{ page: any }> {
+export default class Aspects extends Component<{ page: any; course?: boolean }> {
   stream(): any {
-    return this.attrs.page.setting(KEY);
+    // Courses (Syllabus) have their own list; its ids start at 101 so the two never meet.
+    return this.attrs.page.setting(`ernestdefoe-testimonials.${this.attrs.course ? 'course_aspects' : 'aspects'}`);
   }
 
   list(): Aspect[] {
@@ -37,11 +37,11 @@ export default class Aspects extends Component<{ page: any }> {
 
   view() {
     const list = this.list();
-    const nextId = list.reduce((max, a) => Math.max(max, Number(a.id)), 0) + 1;
+    const nextId = list.reduce((max, a) => Math.max(max, Number(a.id)), this.attrs.course ? 100 : 0) + 1;
     return (
       <div className="Form-group TestimonialsAspects">
-        <label>{t('label')}</label>
-        <p className="helpText">{t('help')}</p>
+        <label>{t(this.attrs.course ? 'course_label' : 'label')}</label>
+        <p className="helpText">{t(this.attrs.course ? 'course_help' : 'help')}</p>
         <ol className="TestimonialsAspects-list">{list.map((aspect, i) => this.row(list, aspect, i))}</ol>
         <Button
           className="Button"

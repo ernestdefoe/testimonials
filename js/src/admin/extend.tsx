@@ -13,6 +13,21 @@ export default [
     .customSetting(function (this: any) {
       return <Aspects page={this} />;
     }, 115)
+    // Courses (only with Syllabus): their own aspects, and when the invitation goes out.
+    .customSetting(function (this: any) {
+      return 'ernestdefoe-syllabus' in (app.data.extensions || {}) ? <Aspects page={this} course /> : null;
+    }, 114)
+    .setting(
+      () => ({
+        setting: setting('course_invite_hours'),
+        type: 'number',
+        min: 1,
+        max: 336,
+        label: t('course_invite_hours'),
+        help: t('course_invite_hours_help'),
+      }),
+      113
+    )
     .setting(() => ({ setting: setting('anonymous'), type: 'boolean', label: t('anonymous'), help: t('anonymous_help') }), 110)
     .setting(() => ({ setting: setting('depot_source'), type: 'boolean', label: t('depot_source'), help: t('depot_source_help') }), 105)
     .setting(() => ({ setting: setting('min_length'), type: 'number', min: 1, max: 2000, label: t('min_length') }), 100)

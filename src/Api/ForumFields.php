@@ -42,6 +42,11 @@ class ForumFields
                 ->get(fn ($forum, Context $context) => $this->nudge->shows($context->getActor())),
             Schema\Arr::make('testimonialsAspects')
                 ->get(fn () => $this->settings->aspects()),
+            Schema\Arr::make('testimonialsCourseAspects')
+                ->visible(fn () => $this->extensions->syllabus())
+                ->get(fn () => $this->settings->aspects('course')),
+            Schema\Boolean::make('testimonialsSyllabus')
+                ->get(fn () => $this->extensions->syllabus()),
             Schema\Boolean::make('testimonialsDepot')
                 ->get(fn () => $this->extensions->depot()),
             Schema\Boolean::make('testimonialsCanModerate')

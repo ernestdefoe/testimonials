@@ -31,6 +31,30 @@ function notificationComponent(type: string) {
   };
 }
 
+/**
+ * "How was <course>? Share your experience": a graduate's invitation, hours after the course
+ * (Syllabus). Its subject is the Syllabus course, so the link goes to the course page, where
+ * the form opens from the reviews section.
+ */
+class CourseInviteNotification extends Notification {
+  icon() {
+    return 'fas fa-graduation-cap';
+  }
+  href() {
+    const course: any = (this.attrs.notification as any).subject();
+    const id = course?.id?.();
+    const slug = course?.attribute?.('slug');
+    return id ? app.route('syllabus.course', { id: slug ? `${id}-${slug}` : id }) : app.route('testimonials');
+  }
+  content() {
+    const course: any = (this.attrs.notification as any).subject();
+    return t('notification.testimonialCourseInvite', { course: course?.attribute?.('title') || '' });
+  }
+  excerpt() {
+    return t('notification.testimonialCourseInvite_excerpt');
+  }
+}
+
 const page = (pick: (chunk: any) => any) => () => ui().then(async (chunk) => (await chunk.loadCore(), { default: pick(chunk) }));
 
 export default [
@@ -47,5 +71,7 @@ export default [
       page((chunk) => chunk.QueuePage)
     )
     .add('user.testimonials', '/u/:username/testimonials', () => ui().then(async (chunk) => ({ default: await chunk.userTestimonialsPage() }))),
-  Object.keys(NOTIFICATIONS).reduce((ext, type) => ext.add(type, notificationComponent(type)), new Extend.Notification()),
+  Object.keys(NOTIFICATIONS)
+    .reduce((ext, type) => ext.add(type, notificationComponent(type)), new Extend.Notification())
+    .add('testimonialCourseInvite', CourseInviteNotification),
 ];

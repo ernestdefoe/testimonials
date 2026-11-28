@@ -14,7 +14,7 @@ export interface Author {
 }
 
 export interface Subject {
-  type: 'community' | 'tag' | 'depot' | 'post';
+  type: 'community' | 'tag' | 'depot' | 'post' | 'course';
   id: number | null;
   label: string | null;
   url: string | null;

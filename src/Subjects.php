@@ -32,7 +32,7 @@ class Subjects
     public function prime(iterable $rows): void
     {
         $todo = [];
-        $ids = ['tag' => [], 'depot' => [], 'post' => []];
+        $ids = ['tag' => [], 'depot' => [], 'post' => [], 'course' => []];
         foreach ($rows as $row) {
             if ($row->relationLoaded(self::LOADED)) {
                 continue;
@@ -52,6 +52,11 @@ class Subjects
         if ($ids['depot'] && $this->extensions->depot()) {
             foreach (Depot\Files::labels(array_unique($ids['depot'])) as $id => $file) {
                 $found['depot:'.$id] = ['label' => $file['title'], 'url' => $this->url->to('forum')->route('depot.file', ['slug' => $file['slug']])];
+            }
+        }
+        if ($ids['course'] && $this->extensions->syllabus()) {
+            foreach (Syllabus\Courses::labels($ids['course']) as $id => $course) {
+                $found['course:'.$id] = ['label' => $course['title'], 'url' => $this->url->to('forum')->route('syllabus.course', ['id' => $id.($course['slug'] !== '' ? '-'.$course['slug'] : '')])];
             }
         }
         if ($ids['post']) {
@@ -99,6 +104,23 @@ class Subjects
         $term = mb_substr(trim($term), 0, 80);
 
         return $this->extensions->depot() && mb_strlen($term) >= 2 ? Depot\Files::search($actor, $term) : [];
+    }
+
+    /**
+     * The courses the form offers this member: those they hold a certificate for and haven't
+     * written about yet (one per course; they edit the one they wrote). None without Syllabus.
+     *
+     * @return list<array{id: int, title: string}>
+     */
+    public function courseChoices(User $actor): array
+    {
+        if (! $this->extensions->syllabus() || $actor->isGuest()) {
+            return [];
+        }
+        $written = array_flip(array_map('intval', Testimonial::query()->where('user_id', $actor->id)->where('source', 'native')
+            ->where('subject_type', 'course')->where('status', '!=', 'removed')->pluck('subject_id')->all()));
+
+        return array_values(array_filter(Syllabus\Courses::rateable($actor), fn ($c) => ! isset($written[$c['id']])));
     }
 
     /** @return array{type: string, id: int|null, label: string|null, url: string|null} */
