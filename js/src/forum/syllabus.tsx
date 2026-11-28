@@ -73,12 +73,12 @@ class CourseReviews extends Component<{ course: PageCourse }> {
   }
 }
 
-/** Adds the section to Syllabus's course page (its public `contentItems`, after the outline at 50). */
+/** Adds the section to Syllabus's course page (its public `contentItems`, between the skills (80) and the outline (50)). */
 export function registerSyllabus(): void {
   // By module name: the course page is a lazy chunk, so an imported copy would never be the one drawn.
   extend('ext:ernestdefoe/syllabus/forum/pages/CoursePage', 'contentItems', function (items: ItemList<Mithril.Children>, ...args: unknown[]) {
     const course = args[0] as PageCourse;
     // Checked here, not at start-up: the forum's attributes aren't loaded while initializers run.
-    if (course?.id && app.forum.attribute('testimonialsSyllabus')) items.add('testimonials', <CourseReviews course={course} />, 40);
+    if (course?.id && app.forum.attribute('testimonialsSyllabus')) items.add('testimonials', <CourseReviews course={course} />, 60);
   });
 }
