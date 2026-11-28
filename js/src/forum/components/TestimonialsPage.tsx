@@ -59,6 +59,7 @@ export default class TestimonialsPage extends Page {
         errorHandler: () => {},
       } as any)
       .then((doc) => (this.summary = doc.meta))
+      // Silent on purpose (errorHandler above): the page lists everything without the score.
       .catch(() => {})
       .finally(() => m.redraw());
     app.store

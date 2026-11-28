@@ -85,6 +85,9 @@ class Writer
 
         if ($approve) {
             $this->moderation->approved($row, $actor);
+        } else {
+            // One more waiting: the moderators' queue count is read afresh.
+            $this->moderation->changed();
         }
     }
 

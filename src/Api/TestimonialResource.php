@@ -28,7 +28,7 @@ use Tobyz\JsonApiServer\Pagination\Pagination;
  * this one endpoint, so there is one set of rules.
  *
  * GET    /api/testimonials   live ones the viewer may see, newest first. Filters:
- *        subject=community|tag|depot|post, subjectId=N or slug=…, featured=1 (featured now, in order),
+ *        subject=community|tag|depot|post|course, subjectId=N or slug=…, featured=1 (featured now, in order),
  *        notFeatured=1 (all but those), minRating=N, sort=featured (featured first, then newest), user=N (their named ones),
  *        mine=1 (the viewer's own, any stage), status=pending|declined|spam|removed|featured (moderators: the queue).
  * GET    /api/testimonials/{id}

@@ -7,6 +7,7 @@ import type Mithril from 'mithril';
 import type Testimonial from '../Testimonial';
 import type { SharePrefill } from '../share';
 import { alertError, api, changed, t, tx } from '../util';
+import { courseChoices } from '../courses';
 
 type SubjectType = 'community' | 'tag' | 'depot' | 'post' | 'course';
 type Byline = 'full' | 'first' | 'anonymous';
@@ -68,12 +69,10 @@ export default class ShareModal extends FormModal<ShareModalAttrs> {
   }
 
   loadCourses(): void {
-    app
-      .request<any>({ method: 'GET', url: api('testimonials/courses'), errorHandler: () => {} } as any)
-      .then((body) => (this.courses = (body?.meta?.courses || []).map((c: any) => ({ id: Number(c.id), title: String(c.title) }))))
-      // The form works without the course choice; the request already showed its error.
-      .catch(() => {})
-      .finally(() => m.redraw());
+    courseChoices().then((list) => {
+      this.courses = list;
+      m.redraw();
+    });
   }
 
   className() {

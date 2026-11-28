@@ -7,19 +7,16 @@ import type Mithril from 'mithril';
 import TestimonialsWidget from './widgets/Widget';
 import { openShare } from './share';
 import { summary } from './widgets/data';
-import { api, t } from './util';
+import { t } from './util';
+import { courseChoices } from './courses';
 
-/** The courses the viewer graduated from (asked once per page load; the server checks again on submit). */
-let graduated: Promise<number[]> | null = null;
+/** Which courses the viewer may still write about (shared with the form: one request per page load). */
 let graduatedIds: number[] = [];
 function loadGraduated(): void {
-  if (graduated || !app.session.user) return;
-  graduated = app
-    .request<any>({ method: 'GET', url: api('testimonials/courses'), errorHandler: () => {} } as any)
-    .then((body) => (graduatedIds = (body?.meta?.courses || []).map((c: any) => Number(c.id))))
-    // Without the list the button just doesn't show; the request already reported the error.
-    .catch(() => [])
-    .finally(() => m.redraw()) as Promise<number[]>;
+  courseChoices().then((list) => {
+    graduatedIds = list.map((c) => c.id);
+    m.redraw();
+  });
 }
 
 interface PageCourse {
@@ -43,7 +40,8 @@ class CourseReviews extends Component<{ course: PageCourse }> {
     const course = this.attrs.course;
     const settings = { source: 'course', subjectId: course.id, seeAll: false, showButton: false, count: 6, columns: 2 };
     const data = summary({ subject: 'course', subjectId: course.id });
-    const canShare = !!course.certificateCode || graduatedIds.includes(Number(course.id));
+    // Only someone who may write one, and hasn't about this course yet (the server checks both again).
+    const canShare = !!app.forum.attribute('testimonialsCanCreate') && graduatedIds.includes(Number(course.id));
     return (
       <section className="TestimonialsCourse" aria-labelledby={`testimonials-course-${course.id}`}>
         <h3 className="SyllabusHeading TestimonialsCourse-title" id={`testimonials-course-${course.id}`}>

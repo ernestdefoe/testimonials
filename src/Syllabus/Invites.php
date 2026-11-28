@@ -3,6 +3,7 @@
 namespace ErnestDefoe\Testimonials\Syllabus;
 
 use Carbon\Carbon;
+use ErnestDefoe\Testimonials\Access;
 use ErnestDefoe\Testimonials\Settings;
 use ErnestDefoe\Testimonials\Testimonial;
 use Ernestdefoe\Syllabus\Course;
@@ -23,6 +24,7 @@ class Invites
         private readonly ConnectionInterface $db,
         private readonly Settings $settings,
         private readonly NotificationSyncer $notifications,
+        private readonly Access $access,
     ) {
     }
 
@@ -32,7 +34,7 @@ class Invites
         $this->db->table('testimonial_course_invites')->insertOrIgnore([
             'user_id' => (int) $event->user->id,
             'course_id' => (int) $event->course->id,
-            'due_at' => Carbon::now()->addHours(max(1, $this->settings->int('course_invite_hours'))),
+            'due_at' => Carbon::now()->addHours(min(336, max(1, $this->settings->int('course_invite_hours')))),
         ]);
     }
 
@@ -52,7 +54,9 @@ class Invites
                 foreach ($rows as $row) {
                     $user = $users->get($row->user_id);
                     $course = $courses->get($row->course_id);
-                    if ($user && $course && ! $written->has($row->user_id.':'.$row->course_id)) {
+                    // Only someone who may write one now (permission, posts, days, trust level): no
+                    // invitation the form would then refuse. Marked sent either way.
+                    if ($user && $course && ! $written->has($row->user_id.':'.$row->course_id) && $this->access->canCreate($user)) {
                         $this->notifications->sync(new CourseInviteBlueprint($course, (int) $user->id), [$user]);
                         $sent++;
                     }

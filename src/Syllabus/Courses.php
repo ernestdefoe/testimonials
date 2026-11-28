@@ -30,7 +30,8 @@ class Courses
     /** Graduates only: may this member write about this course? */
     public static function canRate(User $actor, int $id): bool
     {
-        return $id > 0 && in_array($id, self::graduated($actor), true);
+        // A graduate of a course they may still open (labels() with the viewer applies Syllabus's rule).
+        return $id > 0 && in_array($id, self::graduated($actor), true) && self::labels([$id], $actor) !== [];
     }
 
     /**

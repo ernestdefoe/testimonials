@@ -17,5 +17,6 @@ return Migration::createTableIfNotExists('testimonial_course_invites', function 
 
     $table->unique(['user_id', 'course_id']);
     $table->index(['sent_at', 'due_at']);
+    $table->index('course_id');
     $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
 });

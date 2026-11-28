@@ -152,4 +152,23 @@ class CourseTestimonialsTest extends TestCase
             Carbon::setTestNow();
         }
     }
+
+    #[Test]
+    public function no_invitation_for_someone_who_may_not_write_one_yet(): void
+    {
+        // Members need a post first; moderators don't. Member 2 has none.
+        $this->setting('ernestdefoe-testimonials.min_posts', '1');
+        $invites = $this->app()->getContainer()->make(Invites::class);
+        $invites->issued(new CertificateIssued(User::findOrFail(2), Course::findOrFail(10)));
+        $invites->issued(new CertificateIssued(User::findOrFail(5), Course::findOrFail(10)));
+
+        Carbon::setTestNow(Carbon::now()->addHours(25));
+        try {
+            $this->assertSame(1, $invites->sendDue());
+            $this->assertSame([5], $this->database()->table('notifications')->where('type', 'testimonialCourseInvite')->pluck('user_id')->all());
+            $this->assertSame(0, $this->database()->table('testimonial_course_invites')->whereNull('sent_at')->count(), 'the skipped one is done with too');
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
 }
