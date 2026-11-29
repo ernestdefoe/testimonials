@@ -3,11 +3,11 @@
 namespace ErnestDefoe\Testimonials\Syllabus;
 
 use Carbon\Carbon;
+use Ernestdefoe\Syllabus\Course;
+use Ernestdefoe\Syllabus\Event\CertificateIssued;
 use ErnestDefoe\Testimonials\Access;
 use ErnestDefoe\Testimonials\Settings;
 use ErnestDefoe\Testimonials\Testimonial;
-use Ernestdefoe\Syllabus\Course;
-use Ernestdefoe\Syllabus\Event\CertificateIssued;
 use Flarum\Notification\NotificationSyncer;
 use Flarum\User\User;
 use Illuminate\Database\ConnectionInterface;

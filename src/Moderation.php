@@ -5,7 +5,6 @@ namespace ErnestDefoe\Testimonials;
 use Carbon\Carbon;
 use ErnestDefoe\Testimonials\Event\Approved;
 use ErnestDefoe\Testimonials\Event\Withdrawn;
-use ErnestDefoe\Testimonials\Notification;
 use Flarum\Notification\NotificationSyncer;
 use Flarum\User\Exception\PermissionDeniedException;
 use Flarum\User\User;
@@ -185,6 +184,7 @@ class Moderation
         if ($value === null || $value === '') {
             return null;
         }
+
         try {
             $date = Carbon::parse((string) $value);
         } catch (\InvalidArgumentException) {
