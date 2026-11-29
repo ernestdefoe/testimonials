@@ -3,10 +3,10 @@
 namespace ErnestDefoe\Testimonials\Tests\integration\api;
 
 use Carbon\Carbon;
-use ErnestDefoe\Testimonials\Extend\Integration;
-use ErnestDefoe\Testimonials\Syllabus\Invites;
 use Ernestdefoe\Syllabus\Course;
 use Ernestdefoe\Syllabus\Event\CertificateIssued;
+use ErnestDefoe\Testimonials\Extend\Integration;
+use ErnestDefoe\Testimonials\Syllabus\Invites;
 use Flarum\Extend;
 use Flarum\Group\Group;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
@@ -141,6 +141,7 @@ class CourseTestimonialsTest extends TestCase
 
         $this->write(3, 11);
         Carbon::setTestNow(Carbon::now()->addHours(25));
+
         try {
             $this->assertSame(2, $invites->sendDue());
             $sorted = $sent();
@@ -163,6 +164,7 @@ class CourseTestimonialsTest extends TestCase
         $invites->issued(new CertificateIssued(User::findOrFail(5), Course::findOrFail(10)));
 
         Carbon::setTestNow(Carbon::now()->addHours(25));
+
         try {
             $this->assertSame(1, $invites->sendDue());
             $this->assertSame([5], $this->database()->table('notifications')->where('type', 'testimonialCourseInvite')->pluck('user_id')->all());
