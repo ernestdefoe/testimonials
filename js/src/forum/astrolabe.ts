@@ -10,9 +10,11 @@ interface AstrolabeApi {
 }
 
 function astrolabe(): AstrolabeApi | null {
-  const module = flarum.reg.checkModule('ernestdefoe-astrolabe', 'common/api') as { default?: AstrolabeApi } | false;
+  // Flarum's registry holds the module's default export itself (an object here); `false` without Astrolabe.
+  const module = flarum.reg.checkModule('ernestdefoe-astrolabe', 'common/api') as (AstrolabeApi & { default?: AstrolabeApi }) | false;
+  const api = module && (module.default || module);
 
-  return (module && module.default) || null;
+  return api && typeof api.number === 'function' ? api : null;
 }
 
 /** A rating to one decimal ("4.5"), in the page's digits and decimal mark ("۴٫۵") when Astrolabe asks for them. */
