@@ -8,6 +8,7 @@ import type Mithril from 'mithril';
 import type Testimonial from '../Testimonial';
 import type { Summary } from './data';
 import { t } from '../util';
+import { rating } from '../astrolabe';
 
 /*
  * The pieces every widget and page draws a testimonial with. Colours come from Flarum's CSS
@@ -176,7 +177,7 @@ export class RatingScore extends Component<{ summary: Summary }> {
     const data = this.attrs.summary;
     return (
       <div className="TestimonialsRating-score">
-        <span className="TestimonialsRating-average">{(data.average || 0).toFixed(1)}</span>
+        <span className="TestimonialsRating-average">{rating(data.average || 0)}</span>
         <span className="TestimonialsRating-of">
           <Stars value={data.average} size="md" />
           <span>{t('widget.count', { count: data.count })}</span>
@@ -218,7 +219,7 @@ export class RatingAspects extends Component<{ summary: Summary }> {
               <span className="TestimonialsRating-track">
                 <span style={{ width: `${(a.average / 5) * 100}%` }} />
               </span>
-              <span>{a.average.toFixed(1)}</span>
+              <span>{rating(a.average)}</span>
             </dd>
           </div>
         ))}

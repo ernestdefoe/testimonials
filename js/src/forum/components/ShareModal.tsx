@@ -8,6 +8,7 @@ import type Testimonial from '../Testimonial';
 import type { SharePrefill } from '../share';
 import { alertError, api, changed, t, tx } from '../util';
 import { courseChoices } from '../courses';
+import { year } from '../astrolabe';
 
 type SubjectType = 'community' | 'tag' | 'depot' | 'post' | 'course';
 type Byline = 'full' | 'first' | 'anonymous';
@@ -402,7 +403,7 @@ export default class ShareModal extends FormModal<ShareModalAttrs> {
     const user = app.session.user!;
     const name =
       this.byline === 'anonymous' ? tx('byline.anonymous') : this.byline === 'first' ? user.displayName().split(/\s+/)[0] : user.displayName();
-    const since = user.joinTime() ? String(user.joinTime()!.getFullYear()) : '';
+    const since = user.joinTime() ? year(user.joinTime()!) : '';
     const about = this.subjectType === 'community' ? tx('subject.community') : this.subjectLabel;
     return (
       <article className="TestimonialCard">

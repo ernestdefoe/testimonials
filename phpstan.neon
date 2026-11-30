@@ -11,9 +11,10 @@ parameters:
     paths:
         - extend.php
         - src
-    # Implement Page Builder's interface and read Depot's model: those are only
-    # there when Page Builder or Depot is enabled (extend.php only calls them then).
+    # Implement Page Builder's interface and read Depot's model or Astrolabe's formatter: those are
+    # only there when that extension is enabled (extend.php only calls them then).
     excludePaths:
+        - src/Astrolabe
         - src/Widget
         - src/Depot
         - src/Syllabus

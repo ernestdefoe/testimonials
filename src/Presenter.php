@@ -21,6 +21,7 @@ class Presenter
         private readonly Settings $settings,
         private readonly Subjects $subjects,
         private readonly TrustLevel $trust,
+        private readonly JoinYear $joinYear,
     ) {
     }
 
@@ -78,7 +79,7 @@ class Presenter
     public function author(Testimonial $row, User $actor): array
     {
         $user = $row->user;
-        $since = $user?->joined_at?->format('Y');
+        $since = $user?->joined_at ? $this->joinYear->of($user->joined_at, $actor) : null;
         $insider = self::canModerate($actor) || self::isAuthor($row, $actor);
         $name = (string) ($user->display_name ?? '');
 

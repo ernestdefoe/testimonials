@@ -162,6 +162,12 @@ $extenders = [
             new \ErnestDefoe\Testimonials\Extend\Integration('trustLevels'),
         ]),
 
+    // "Member since" in the reader's calendar and digits; the ratings are formatted in the browser.
+    (new Extend\Conditional())
+        ->whenExtensionEnabled('ernestdefoe-astrolabe', fn () => [
+            (new Extend\ServiceProvider())->register(\ErnestDefoe\Testimonials\Astrolabe\AstrolabeServiceProvider::class),
+        ]),
+
     // The Page Builder blocks only offer the widgets in its editor; the client fetches like every other host.
     (new Extend\Conditional())
         ->whenExtensionEnabled('ernestdefoe-page-builder', fn () => \ErnestDefoe\Testimonials\Widget\Blocks::extenders()),
