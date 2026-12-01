@@ -103,7 +103,7 @@
     "prefer-stable": true,
     "conflict": {
         "ernestdefoe/page-builder": "<3.18.2",
-        "ernestdefoe/syllabus": "<1.6.2",
+        "ernestdefoe/syllabus": "<1.6.3",
         "ernestdefoe/astrolabe": "<1.1"
     }
 }
