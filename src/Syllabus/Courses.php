@@ -2,8 +2,8 @@
 
 namespace ErnestDefoe\Testimonials\Syllabus;
 
-use Ernestdefoe\Syllabus\Certificates;
-use Ernestdefoe\Syllabus\Courses as SyllabusCourses;
+use ErnestDefoe\Syllabus\Certificates;
+use ErnestDefoe\Syllabus\Courses as SyllabusCourses;
 use Flarum\User\User;
 use Illuminate\Database\Query\Builder;
 

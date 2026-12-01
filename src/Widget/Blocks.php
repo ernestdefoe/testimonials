@@ -2,7 +2,7 @@
 
 namespace ErnestDefoe\Testimonials\Widget;
 
-use Ernestdefoe\PageBuilder\Extend\PageBuilderBlock;
+use ErnestDefoe\PageBuilder\Extend\PageBuilderBlock;
 
 /**
  * The four widgets as Page Builder blocks. Only called from extend.php's Conditional, i.e. when

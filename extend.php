@@ -145,6 +145,9 @@ $extenders = [
         ->whenExtensionEnabled('ernestdefoe-syllabus', fn () => [
             new \ErnestDefoe\Testimonials\Extend\Integration('syllabus'),
             (new Extend\Event())
+                ->listen('ErnestDefoe\\Syllabus\\Event\\CertificateIssued', [\ErnestDefoe\Testimonials\Syllabus\Invites::class, 'issued'])
+                ->listen('eloquent.deleted: ErnestDefoe\\Syllabus\\Course', [Cleanup::class, 'course'])
+                // standards-ok: Syllabus < 1.6.2 spelling (Ernestdefoe\); remove after one release cycle.
                 ->listen('Ernestdefoe\\Syllabus\\Event\\CertificateIssued', [\ErnestDefoe\Testimonials\Syllabus\Invites::class, 'issued'])
                 ->listen('eloquent.deleted: Ernestdefoe\\Syllabus\\Course', [Cleanup::class, 'course']),
             (new Extend\Notification())

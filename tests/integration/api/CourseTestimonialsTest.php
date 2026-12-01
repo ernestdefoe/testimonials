@@ -3,8 +3,8 @@
 namespace ErnestDefoe\Testimonials\Tests\integration\api;
 
 use Carbon\Carbon;
-use Ernestdefoe\Syllabus\Course;
-use Ernestdefoe\Syllabus\Event\CertificateIssued;
+use ErnestDefoe\Syllabus\Course;
+use ErnestDefoe\Syllabus\Event\CertificateIssued;
 use ErnestDefoe\Testimonials\Extend\Integration;
 use ErnestDefoe\Testimonials\Syllabus\Invites;
 use Flarum\Extend;

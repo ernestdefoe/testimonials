@@ -7,7 +7,7 @@
  * "graduated" from the discussions they started, and every course is visible except #99.
  */
 
-namespace Ernestdefoe\Syllabus {
+namespace ErnestDefoe\Syllabus {
     use Flarum\Database\AbstractModel;
     use Flarum\User\User;
     use Illuminate\Database\ConnectionInterface;
@@ -50,8 +50,8 @@ namespace Ernestdefoe\Syllabus {
     }
 }
 
-namespace Ernestdefoe\Syllabus\Event {
-    use Ernestdefoe\Syllabus\Course;
+namespace ErnestDefoe\Syllabus\Event {
+    use ErnestDefoe\Syllabus\Course;
     use Flarum\User\User;
 
     final class CertificateIssued

@@ -102,7 +102,8 @@
     "minimum-stability": "beta",
     "prefer-stable": true,
     "conflict": {
-        "ernestdefoe/syllabus": "<1.6.0",
+        "ernestdefoe/page-builder": "<3.18.2",
+        "ernestdefoe/syllabus": "<1.6.2",
         "ernestdefoe/astrolabe": "<1.1"
     }
 }

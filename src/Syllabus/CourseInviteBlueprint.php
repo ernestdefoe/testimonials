@@ -2,7 +2,7 @@
 
 namespace ErnestDefoe\Testimonials\Syllabus;
 
-use Ernestdefoe\Syllabus\Course;
+use ErnestDefoe\Syllabus\Course;
 use Flarum\Database\AbstractModel;
 use Flarum\Notification\AlertableInterface;
 use Flarum\Notification\Blueprint\BlueprintInterface;
