@@ -1,5 +1,7 @@
 # Testimonials
 
+[![Floxum code review](https://floxum.com/extension/ernestdefoe/testimonials/badge/review)](https://floxum.com/extension/ernestdefoe/testimonials#code-review)
+
 What your members say about your community, a tag or a download, gathered with consent, read by a moderator, and shown as a carousel, a wall, a spotlight and a rating summary wherever your forum has room. For Flarum 2.
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg) [![Latest Stable Version](https://img.shields.io/packagist/v/ernestdefoe/testimonials.svg)](https://packagist.org/packages/ernestdefoe/testimonials)
