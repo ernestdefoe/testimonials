@@ -402,12 +402,20 @@ class TestimonialsTest extends TestCase
             $this->database()->table('notifications')->insert(array_map(fn ($i) => $note($i, $i), $ids));
         };
 
-        $this->call('GET', '/api/notifications', 3);
-        $made([40]);
-        $one = $count();
-        $made([41, 42, 43, 44]);
+        // Core's list saves read_notifications_at, to the second, only when it changes: a call that
+        // crosses a second boundary costs one more query. Hold the clock still so only Testimonials counts.
+        Carbon::setTestNow(Carbon::now()->startOfSecond());
 
-        $this->assertSame($one, $count());
+        try {
+            $this->call('GET', '/api/notifications', 3);
+            $made([40]);
+            $one = $count();
+            $made([41, 42, 43, 44]);
+
+            $this->assertSame($one, $count());
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 
     #[Test]
